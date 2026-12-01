@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord Magasinier – KPI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--o:#f97316;--o2:#ea580c;--bg:#f6f4f1;--card:#fff;--tx:#1f2937;--mu:#6b7280;--ok:#16a34a;--wa:#f59e0b;--ko:#dc2626}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:68px;background:linear-gradient(180deg,var(--o),var(--o2));display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px;position:sticky;top:0;height:100vh;flex-shrink:0}
+nav .sp{flex:1}
+nav button{width:46px;height:46px;border:0;border-radius:14px;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:.25s}
+nav button:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+nav button.on{background:#fff;color:var(--o2);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .logo{font-weight:800;color:#fff;font-size:20px;margin-bottom:10px}
+main{flex:1;padding:22px 28px;min-width:0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+h1{font-size:24px}header p{color:var(--mu);font-size:13px;margin-top:2px}
+.f{display:flex;gap:10px;flex-wrap:wrap}
+.f label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:3px;text-transform:uppercase;letter-spacing:.04em}
+select{padding:8px 12px;border:1px solid #e5e0da;border-radius:10px;background:#fff;font-size:14px;color:var(--tx);min-width:140px;cursor:pointer}
+select:focus{outline:2px solid var(--o)}
+.pg{display:none}.pg.on{display:block}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.k{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-radius:20px;padding:18px;min-height:150px;box-shadow:0 8px 20px -6px var(--a);animation:up .6s both;transition:.25s;position:relative;overflow:hidden}.k:hover{transform:translateY(-4px) scale(1.02)}.k:after{content:'';position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18)}
+.k h3{font-size:13px;font-weight:700;opacity:.95}
+.k .v{font-size:30px;font-weight:800;margin:6px 0 2px}.k .v small{font-size:16px;font-weight:600;opacity:.85}
+.k .g{font-size:12px;opacity:.95}.k .b{display:inline-block;background:rgba(255,255,255,.25);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;margin-top:6px}.k .d{font-size:11px;opacity:.85;margin-top:6px;line-height:1.35;position:relative;z-index:1}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:900px){.ch{grid-template-columns:1fr}}
+.c{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 8px 20px -10px rgba(0,0,0,.3);animation:up .7s both;border-top:6px solid var(--a)}
+.c h2{font-size:14px;margin-bottom:10px;color:var(--a)}.c>div{height:250px;position:relative}.k .r{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.3);position:relative;z-index:1}.k .r i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;border:1.5px solid #fff;background:var(--c)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:600px){main{padding:14px}.ch{grid-template-columns:1fr}}
+#pg-kc .kp{grid-template-columns:repeat(5,1fr);grid-auto-rows:calc((100vh - 140px)/2);gap:16px;margin:0}#pg-kc .k{min-height:0;display:flex;flex-direction:column;justify-content:center;padding:22px}#pg-kc .k h3{font-size:clamp(13px,1.2vw,18px)}#pg-kc .k .v{font-size:clamp(34px,4.2vw,68px)}#pg-kc .k .g,#pg-kc .k .d{font-size:clamp(11px,.95vw,14px)}#pg-kc .k .b{font-size:clamp(11px,.9vw,13px)}
+@media(max-width:1100px){#pg-kc .kp{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(190px,auto)}}
+@media print{nav,.f{display:none}}
+</style></head><body>
+<nav id="nav"><div class="logo">M</div></nav>
+<main>
+<header><div><h1 id="ti"></h1><p id="su">Indicateurs de performance du magasinier – exercice 2026</p></div>
+<div class="f">
+<label id="lk" style="display:none">Indicateur carte<select id="fk"></select></label>
+<label>Période<select id="fm"></select></label>
+<label>Entrepôt<select id="fz"></select></label>
+<label>Magasinier<select id="fg"></select></label></div></header>
+<div id="pages"></div>
+</main>
+<script>
+const D=/*DATA*/null;
+const PAL=[['#f97316','#fb923c'],['#ef4444','#f87171'],['#8b5cf6','#a78bfa'],['#0ea5e9','#38bdf8'],['#10b981','#34d399'],['#ec4899','#f472b6'],['#eab308','#f59e0b'],['#14b8a6','#2dd4bf'],['#6366f1','#818cf8'],['#84cc16','#65a30d']];
+const col=k=>PAL[Object.keys(K).indexOf(k)],O='#f97316',MN=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+const mL=m=>MN[+m.slice(5)-1],S=(r,k)=>r.reduce((a,x)=>a+x[k],0),P=(a,b)=>b?100*a/b:0;
+const K={
+prec:{t:'Précision des inventaires',s:'inv',u:'%',g:98,hi:1,n:1,f:r=>P(r.filter(x=>x.Stock_physique===x.Stock_theorique).length,r.length),d:'Écart entre stock physique et stock théorique (ERP/WMS)'},
+rup:{t:'Taux de rupture de stock',s:'inv',u:'%',g:2.5,hi:0,n:1,f:r=>P(S(r,'Demandes_en_rupture'),S(r,'Demandes')),d:'Demandes non servies / demandes totales'},
+rot:{t:'Rotation des stocks (mensuelle)',s:'inv',u:'×',g:1.15,hi:1,n:2,f:r=>S(r,'Stock_moyen_MAD')?S(r,'Sorties_MAD')/S(r,'Stock_moyen_MAD'):0,d:'Sorties valorisées / stock moyen'},
+dem:{t:'Taux de démarque',s:'inv',u:'%',g:0.4,hi:0,n:2,f:r=>P(S(r,'Demarque_connue_MAD')+S(r,'Demarque_inconnue_MAD'),S(r,'Sorties_MAD')),d:'Casse, péremption, erreurs, vol (connue + inconnue)'},
+delai:{t:'Délai de traitement réception',s:'rec',u:' h',g:7,hi:0,n:1,f:r=>r.length?S(r,'Delai_mise_en_stock_h')/r.length:0,d:'Arrivée du camion → mise en stock disponible'},
+conf:{t:'Conformité à la réception',s:'rec',u:'%',g:96,hi:1,n:1,f:r=>P(S(r,'Lignes_conformes'),S(r,'Lignes')),d:'Lignes reçues sans erreur de quantité, référence ou avarie'},
+occ:{t:'Taux d’occupation des emplacements',s:'occ',u:'%',g:85,hi:1,n:1,f:r=>P(S(r,'Emplacements_occupes'),S(r,'Emplacements_total')),d:'Capacité de stockage utilisée'},
+pa:{t:'Précision de préparation',s:'prep',u:'%',g:98,hi:1,n:1,f:r=>P(S(r,'Lignes_sans_erreur'),S(r,'Lignes')),d:'Lignes préparées sans erreur d’article ou de quantité'},
+prod:{t:'Productivité de préparation',s:'prep',u:' l/h',g:35,hi:1,n:1,f:r=>S(r,'Duree_min')?S(r,'Lignes')/(S(r,'Duree_min')/60):0,d:'Lignes préparées par heure et par opérateur'},
+otif:{t:'Commandes complètes et à l’heure (OTIF)',s:'prep',u:'%',g:95,hi:1,n:1,f:r=>P(S(r,'Livree_complete_a_temps'),r.length),d:'Commandes expédiées sans manque et dans les délais'}};
+const PG={
+kc:{t:'Cartes KPI',i:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',k:['prec','rup','rot','dem','delai','conf','occ','pa','prod','otif'],c:[]},
+st:{t:'Fiabilité & gestion des stocks',i:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ k:['prec','rup','rot','dem'],c:[['prec','Mois'],['rup','Mois'],['rot','Zone'],['dem','Mois']]},
+re:{t:'Réception & rangement',i:'<path d="M1 6h13v11H1zM14 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ k:['delai','conf','occ'],c:[['delai','Mois'],['conf','Fournisseur'],['occ','Zone'],['occ','Mois']]},
+pr:{t:'Préparation & expédition',i:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
+ k:['pa','prod','otif'],c:[['pa','Mois'],['prod','Magasinier'],['otif','Zone'],['otif','Mois']]},
+mp:{t:'Carte des entrepôts',i:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',k:[],c:[]}};
+const $=id=>document.getElementById(id);let cur='kc',charts=[];
+// menu icônes
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+Object.entries(PG).forEach(([id,p])=>{nav.insertAdjacentHTML('beforeend',`<button data-p="${id}" title="${p.t}">${ic(p.i)}</button>`);
+ pages.insertAdjacentHTML('beforeend',`<section class="pg" id="pg-${id}"><div class="kp"></div><div class="ch"></div></section>`)});
+nav.insertAdjacentHTML('beforeend','<div class="sp"></div>'+[['reset','Réinitialiser les filtres','<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'],['play','Rejouer les animations','<path d="M6 4l14 8-14 8z"/>'],['print','Imprimer / PDF','<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/>']].map(a=>`<button data-a="${a[0]}" title="${a[1]}">${ic(a[2])}</button>`).join(''));
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){cur=b.dataset.p;render()}
+ else if(b.dataset.a==='reset'){fm.value=fz.value=fg.value='';render()}
+ else if(b.dataset.a==='play')render();else if(b.dataset.a==='print')print()};
+// filtres (liste déroulante)
+const opt=(el,all,vals,lab=x=>x)=>el.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option value="${v}">${lab(v)}</option>`).join('');
+const uniq=k=>[...new Set(D.inv.map(x=>x[k]))].sort();
+opt(fm,'Toute l’année',uniq('Mois'),m=>mL(m)+' 2026');opt(fz,'Tous les entrepôts',uniq('Zone'));opt(fg,'Tous les magasiniers',uniq('Magasinier'));
+fk.innerHTML=Object.entries(K).map(([k,q])=>`<option value="${k}">${q.t}</option>`).join('');
+[fm,fz,fg,fk].forEach(s=>s.onchange=render);
+const sel=(s,noMonth)=>D[s].filter(x=>(noMonth||!fm.value||x.Mois===fm.value)&&(!fz.value||x.Zone===fz.value)&&(s==='occ'||!fg.value||x.Magasinier===fg.value));
+const grp=(r,by)=>r.reduce((o,x)=>((o[x[by]]??=[]).push(x),o),{});
+const fmt=(v,n)=>v.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+function count(el,to,n){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e,n);if(p<1)requestAnimationFrame(f)})(t0)}
+function status(k,v){const q=K[k],r=q.hi?v/q.g:q.g/(v||1e-9);return r>=1?'var(--ok)':r>=.95?'var(--wa)':'var(--ko)'}
+const GEO={'Tétouan':[35.5785,-5.3684],'Tanger':[35.7595,-5.834],'Al Hoceima':[35.2517,-3.9372]},HX={'var(--ok)':'#16a34a','var(--wa)':'#f59e0b','var(--ko)':'#dc2626'};let map;
+function renderMap(pg){
+ const k=fk.value,q=K[k],zs=Object.keys(GEO).filter(z=>!fz.value||z===fz.value);
+ const val=(kk,z)=>K[kk].f(sel(K[kk].s).filter(x=>x.Zone===z));
+ pg.querySelector('.kp').innerHTML=zs.map((z,i)=>{const v=val(k,z),c=PAL[[3,4,2][Object.keys(GEO).indexOf(z)]];
+  return `<div class="k" style="--a:${c[0]};--b:${c[1]};min-height:0;animation-delay:${i*100}ms"><h3>📍 ${z}</h3><div class="v"><span data-v="${v}" data-n="${q.n}">0</span><small>${q.u}</small></div><div class="g">${q.t} · objectif ${q.hi?'≥':'≤'} ${fmt(q.g,q.n)}${q.u}</div><div style="margin-top:8px">`+
+  Object.keys(K).filter(x=>x!==k).map(x=>{const w=val(x,z);return `<div class="r" style="--c:${status(x,w)}"><span><i></i>${K[x].t}</span><b>${fmt(w,K[x].n)}${K[x].u}</b></div>`}).join('')+'</div></div>'}).join('');
+ pg.querySelectorAll('[data-v]').forEach(e=>count(e,+e.dataset.v,+e.dataset.n));
+ pg.querySelector('.ch').innerHTML=`<div class="c" style="grid-column:1/-1"><h2>${q.t} — par entrepôt</h2><div id="map" style="height:430px;background:#e8eef3;border-radius:14px"></div></div>`;
+ if(map)map.remove();map=L.map('map',{scrollWheelZoom:false});
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+ const pts=zs.map(z=>{const v=val(k,z),col=HX[status(k,v)];
+  L.circleMarker(GEO[z],{radius:10,color:'#fff',weight:3,fillColor:col,fillOpacity:.95}).addTo(map).bindPopup(`<b>${z}</b><br>${q.t} : ${fmt(v,q.n)}${q.u}`).bindTooltip(`${z} · ${fmt(v,q.n)}${q.u}`,{permanent:true,direction:'top',offset:[0,-10]});
+  return GEO[z]});
+ pts.length>1?map.fitBounds(pts,{padding:[60,60]}):map.setView(pts[0],10);setTimeout(()=>map.invalidateSize(),100);
+}
+function render(){
+ lk.style.display=cur==='mp'?'':'none';
+ document.querySelectorAll('nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===cur));
+ document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+cur));
+ const p=PG[cur];ti.textContent=p.t;charts.forEach(c=>c.destroy());charts=[];
+ const pg=$('pg-'+cur);
+ pg.querySelector('.kp').innerHTML=p.k.map((k,i)=>{const q=K[k],v=q.f(sel(q.s));
+  const s=status(k,v),lb=s==='var(--ok)'?'✔ Objectif atteint':s==='var(--wa)'?'● Proche de l’objectif':'✖ À améliorer',[a,b]=col(k);
+  return `<div class="k" style="--a:${a};--b:${b};animation-delay:${i*60}ms"><h3>${q.t}</h3><div class="v"><span data-v="${v}" data-n="${q.n}">0</span><small>${q.u}</small></div><div class="g">Objectif ${q.hi?'≥':'≤'} ${fmt(q.g,q.n)}${q.u}</div><div class="b">${lb}</div><div class="d">${q.d}</div></div>`}).join('');
+ pg.querySelectorAll('[data-v]').forEach(e=>count(e,+e.dataset.v,+e.dataset.n));
+ pg.querySelector('.ch').innerHTML=p.c.map((c,i)=>`<div class="c" style="--a:${col(c[0])[0]};animation-delay:${300+i*120}ms"><h2>${K[c[0]].t} — par ${c[1]==='Mois'?'mois':c[1].toLowerCase()}</h2><div><canvas></canvas></div></div>`).join('');
+ pg.querySelectorAll('canvas').forEach((cv,i)=>{const [k,by]=p.c[i],q=K[k],C=col(k)[0],g=grp(sel(q.s,by==='Mois'),by),ks=Object.keys(g).sort(),line=by==='Mois';
+  const ctx=cv.getContext('2d'),gr=ctx.createLinearGradient(0,0,0,250);gr.addColorStop(0,C+'88');gr.addColorStop(1,C+'00');
+  charts.push(new Chart(ctx,{type:line?'line':'bar',data:{labels:line?ks.map(mL):ks,datasets:[
+   {label:q.t,data:ks.map(x=>+q.f(g[x]).toFixed(2)),borderColor:C,backgroundColor:line?gr:C,fill:line,tension:.4,borderRadius:8,borderWidth:3,pointRadius:4,pointBackgroundColor:'#fff',pointBorderWidth:2,order:1},
+   {label:'Objectif',data:ks.map(()=>q.g),type:'line',borderColor:'#1f2937',borderDash:[6,5],borderWidth:1.5,pointRadius:0,order:0}]},
+   options:{maintainAspectRatio:false,animation:{duration:1400,easing:'easeOutQuart',delay:c=>c.type==='data'?c.dataIndex*90:0},
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}}},
+    scales:{y:{beginAtZero:!line,grid:{color:'#eee'}},x:{grid:{display:false}}}}}))});
+  if(cur==='mp')renderMap(pg);
+}
+render();
+</script></body></html>
